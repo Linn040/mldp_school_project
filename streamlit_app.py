@@ -2,10 +2,9 @@ import streamlit as st
 import pandas as pd
 import joblib
 
-# -----------------------------
+
 # Config
-# -----------------------------
-MODEL_FILE = "decision_tree_readmission_model.pkl"  # change if your saved file name is different
+MODEL_FILE = "decision_tree_readmission_model.pkl"  
 
 X_COLUMNS = [
     'race', 'gender', 'age', 'admission_type_id',
@@ -23,26 +22,26 @@ X_COLUMNS = [
     'metformin-pioglitazone', 'change', 'diabetesMed'
 ]
 
-# -----------------------------
+
 # Page setup
-# -----------------------------
+
 st.set_page_config(page_title="Readmission Risk Checker", page_icon="🏥", layout="wide")
 
 st.title("🏥 30-Day Readmission Risk Checker")
 st.caption("A lightweight, user-friendly Streamlit deployment of the final Decision Tree pipeline.")
 
-# -----------------------------
+
 # Load model
-# -----------------------------
+
 @st.cache_resource
 def load_model():
     return joblib.load(MODEL_FILE)
 
 model = load_model()
 
-# -----------------------------
+
 # Helpers
-# -----------------------------
+
 def clamp_int(x, low, high, name):
     x = int(x)
     if x < low or x > high:
@@ -165,9 +164,8 @@ def get_prob_class1(df_input):
     except Exception:
         return float(probs[-1])
 
-# -----------------------------
+
 # Sidebar controls (simple + useful)
-# -----------------------------
 st.sidebar.header("⚙️ Controls")
 show_prob = st.sidebar.toggle("Show probability", value=True)
 threshold = st.sidebar.slider("High-risk threshold", 0.05, 0.95, 0.30, 0.05)
@@ -176,9 +174,8 @@ show_debug = st.sidebar.toggle("Show input row (debug)", value=False)
 st.sidebar.markdown("---")
 st.sidebar.write("Lower threshold = catch more high-risk patients (higher recall).")
 
-# -----------------------------
+
 # Build dropdown options from model categories (best practice)
-# -----------------------------
 race_opts = get_cat_options("race", fallback=["Caucasian", "AfricanAmerican", "Hispanic", "Asian", "Other", "Unknown"])
 gender_opts = get_cat_options("gender", fallback=["Male", "Female"])
 diag1_opts = get_cat_options("diag_1", fallback=["Other"])
@@ -193,9 +190,9 @@ drug_opts = get_cat_options("insulin", fallback=["no", "steady", "up", "down"]) 
 if not drug_opts:
     drug_opts = ["no", "steady", "up", "down"]
 
-# -----------------------------
+
 # Main UI (much simpler)
-# -----------------------------
+
 st.subheader("Enter key encounter details (quick form)")
 
 # Safe defaults (always defined even if user doesn't open Advanced)
@@ -278,9 +275,9 @@ with st.form("quick_form"):
 
     submitted = st.form_submit_button("🔍 Predict risk")
 
-# -----------------------------
+
 # Predict
-# -----------------------------
+
 if submitted:
     try:
         # Basic validations
@@ -354,9 +351,9 @@ if submitted:
         st.warning("⚠️ Unable to generate prediction due to invalid input.")
         st.write(f"Details: {e}")
 
-# -----------------------------
+
 # About section
-# -----------------------------
+
 st.markdown("---")
 with st.expander("ℹ️ About this app"):
     st.write(
